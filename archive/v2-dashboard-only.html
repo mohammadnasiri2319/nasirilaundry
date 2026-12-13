@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مدیریت خشکشویی</title>
+<meta name="claude:search" content="صفحه‌ی اصلی نرم‌افزار خشکشویی با دکمه‌ی سفارش جدید، کارت‌های خلاصه‌ی روز و منوی بخش‌ها. طراحی موبایل‌محور و فارسی.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#f2f7f8;--card:#fff;--ink:#12303b;--mut:#5f7a84;--line:#d9e6ea;--ac:#0b7f86;--acx:#fff;--tint:#e1f1f2;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a1f;--card:#16262d;--ink:#e6f1f3;--mut:#8fa8b0;--line:#27404a;--ac:#34b8bf;--acx:#06262a;--tint:#1b3640;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1a1f;--card:#16262d;--ink:#e6f1f3;--mut:#8fa8b0;--line:#27404a;--ac:#34b8bf;--acx:#06262a;--tint:#1b3640;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.7 Vazirmatn,Tahoma,sans-serif}
+main{max-width:560px;margin:0 auto;padding:18px 16px 28px}
+.top h1{margin:0;font-size:22px;font-weight:800}
+.top p{margin:0;color:var(--mut);font-size:13px}
+button{font:inherit;cursor:pointer;color:inherit;border:0}
+button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.cta{width:100%;margin:18px 0 12px;padding:18px;border-radius:16px;background:var(--ac);color:var(--acx);font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px}
+.cta b{font-size:26px;line-height:1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center}
+.stat .v{font-size:22px;font-weight:800}
+.stat .l{font-size:12px;color:var(--mut);line-height:1.4}
+h2{font-size:15px;margin:22px 2px 8px;font-weight:800}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:right;display:flex;flex-direction:column;gap:4px;min-height:92px}
+.mi svg{width:26px;height:26px;stroke:var(--ac);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mi span{font-weight:600}
+.mi small{color:var(--mut);font-size:12px;line-height:1.4}
+.back{background:var(--tint);color:var(--ac);font-weight:600;padding:8px 14px;border-radius:10px}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:34px 16px;text-align:center;color:var(--mut);margin-top:16px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+var I={
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+ users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5a3 3 0 0 1 0 6M18 14.8c1.8.7 3 2.4 3 5.2"/>',
+ gift:'<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M12 9v11M3 13h18M12 9c-2-4-6-3-5 0 .4 1 2.5 1 5 0zm0 0c2-4 6-3 5 0-.4 1-2.5 1-5 0z"/>',
+ chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'
+};
+var MENU=[
+ ['orders','سفارش‌ها','پیگیری وضعیت لباس‌ها','list'],
+ ['new','سفارش جدید','ثبت و صدور رسید','plus'],
+ ['cust','مشتریان','لیست و تماس سریع','users'],
+ ['cash','کش‌بک','موجودی و امتیاز مشتریان','gift'],
+ ['rep','گزارش‌ها','فروش و آمار','chart'],
+ ['set','تنظیمات','قیمت‌ها و درصد کش‌بک','gear']
+];
+var SUM=[['فروش امروز (تومان)','۰'],['در حال انجام','۰'],['آماده تحویل','۰']];
+function ico(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+I[k]+'</svg>'}
+function home(){
+ var d=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(Date.now());
+ document.getElementById('app').innerHTML=
+ '<div class="top"><h1>خشکشویی شما</h1><p>'+d+'</p></div>'+
+ '<button class="cta" data-go="new"><b>+</b>سفارش جدید</button>'+
+ '<div class="stats">'+SUM.map(function(s,i){return '<div class="stat"><div class="v">'+s[1]+'</div><div class="l">'+s[0]+'</div></div>'}).join('')+'</div>'+
+ '<h2>منو</h2><div class="menu">'+MENU.map(function(m){return '<button class="mi" data-go="'+m[0]+'">'+ico(m[3])+'<span>'+m[1]+'</span><small>'+m[2]+'</small></button>'}).join('')+'</div>';
+}
+function page(k){
+ var m=MENU.filter(function(x){return x[0]==k})[0];
+ document.getElementById('app').innerHTML=
+ '<button class="back" data-go="home">بازگشت به داشبورد</button><h2 style="font-size:20px;margin-top:18px">'+m[1]+'</h2>'+
+ '<div class="empty">این بخش را بعد از تأیید داشبورد می‌سازیم.</div>';
+}
+document.getElementById('app').onclick=function(e){
+ var b=e.target.closest('[data-go]');if(!b)return;
+ var k=b.dataset.go;k=='home'?home():page(k);window.scrollTo(0,0);
+};
+home();
+</script>
+</body>
+</html>

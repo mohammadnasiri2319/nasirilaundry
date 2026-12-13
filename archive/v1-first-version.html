@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مدیریت خشکشویی</title>
+<meta name="claude:search" content="نرم‌افزار ساده و موبایل‌محور برای صاحبان خشکشویی. ثبت و پیگیری سفارش‌ها، کش‌بک مشتریان و گزارش فروش روزانه و ماهانه. شبیه یک دفتر حساب دیجیتال.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#f2f7f8;--card:#fff;--ink:#12303b;--mut:#5f7a84;--line:#d9e6ea;--ac:#0b7f86;--acx:#fff;--s1:#e8a33d;--s2:#3b82c4;--s3:#0b7f86;--s4:#8a9ba2;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a1f;--card:#16262d;--ink:#e6f1f3;--mut:#8fa8b0;--line:#27404a;--ac:#34b8bf;--acx:#06262a;--s1:#f0b45a;--s2:#6aa8e0;--s3:#34b8bf;--s4:#7d9199;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1a1f;--card:#16262d;--ink:#e6f1f3;--mut:#8fa8b0;--line:#27404a;--ac:#34b8bf;--acx:#06262a;--s1:#f0b45a;--s2:#6aa8e0;--s3:#34b8bf;--s4:#7d9199;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.7 Vazirmatn,Tahoma,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+header{padding:14px 16px 6px}
+header h1{margin:0;font-size:20px;font-weight:800}
+header p{margin:0;color:var(--mut);font-size:13px}
+main{padding:8px 14px;max-width:640px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mut{color:var(--mut);font-size:13px}
+.b{font-weight:800}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:4px 0 8px}
+input:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:9px 14px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+button.pri{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}
+button.big{width:100%;padding:13px;font-size:16px;margin-top:6px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px}
+.chips button{white-space:nowrap;border-radius:99px;padding:5px 13px;font-size:13px}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 10px;border-radius:99px;color:#fff}
+.st0{background:var(--s1)}.st1{background:var(--s2)}.st2{background:var(--s3)}.st3{background:var(--s4)}
+.svc{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.svc:last-child{border:0}
+.q{display:flex;align-items:center;gap:10px}
+.q button{width:34px;height:34px;padding:0;font-size:18px}
+.q span{min-width:22px;text-align:center;font-weight:800}
+.bar{height:10px;border-radius:5px;background:var(--ac);min-width:3px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{margin:0}.kpi .v{font-size:20px;font-weight:800}
+.chart{display:flex;align-items:flex-end;gap:6px;height:110px;margin-top:8px}
+.chart div{flex:1;text-align:center;font-size:11px;color:var(--mut)}
+.chart i{display:block;background:var(--ac);border-radius:5px 5px 0 0;min-height:2px;margin-bottom:3px}
+nav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;border:0;background:none;font-size:13px;color:var(--mut);padding:8px 2px}
+nav button.on{color:var(--ac);font-weight:800}
+nav button.plus{background:var(--ac);color:var(--acx);border-radius:12px;font-weight:800;margin:0 4px}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+a{color:var(--ac);text-decoration:none}
+</style>
+</head>
+<body>
+<header><h1>مدیریت خشکشویی</h1><p id="date"></p></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+var S,mem=null,view='orders',filt='all',q='',cart={},del=null;
+var ST=['دریافت شد','در حال شستشو','آماده تحویل','تحویل شد'],NX=['شروع شستشو','آماده شد','تحویل به مشتری'];
+var DEF={pct:5,seq:1,cust:{},orders:[],svc:[{n:'پیراهن',p:120000},{n:'شلوار',p:150000},{n:'کت',p:250000},{n:'مانتو',p:200000},{n:'پالتو',p:350000},{n:'روسری و شال',p:80000},{n:'پتو',p:400000},{n:'لباس مجلسی',p:450000}]};
+try{S=JSON.parse(localStorage.getItem('dc1'))}catch(e){}
+if(!S)S=JSON.parse(JSON.stringify(DEF));
+function save(){try{localStorage.setItem('dc1',JSON.stringify(S))}catch(e){}}
+var N=function(x){return Math.round(x).toLocaleString('fa-IR')},M=function(x){return N(x)+' تومان'};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function ph(s){return String(s).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/\D/g,'')}
+var PF=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'numeric',day:'numeric'});
+var PM=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'long'});
+function dk(t){return PF.format(t)}function mk(t){return PM.format(t)}
+function fd(t){return new Intl.DateTimeFormat('fa-IR-u-ca-persian',{month:'long',day:'numeric'}).format(t)}
+$=function(s){return document.querySelector(s)};
+function total(){var t=0;S.svc.forEach(function(s){t+=(cart[s.n]||0)*s.p});return t}
+
+function nav(){
+ var T=[['orders','سفارش‌ها'],['new','+ سفارش جدید'],['cust','مشتریان و کش‌بک'],['rep','گزارش']];
+ $('#nav').innerHTML=T.map(function(t){return '<button data-v="'+t[0]+'" class="'+(view==t[0]?'on':'')+(t[0]=='new'?' plus':'')+'">'+t[1]+'</button>'}).join('');
+ $('#nav').onclick=function(e){var v=e.target.dataset.v;if(v){view=v;render()}};
+}
+function render(){nav();$('#date').textContent='امروز '+new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',day:'numeric',month:'long'}).format(Date.now());
+ $('#app').onclick=null;$('#app').onchange=null;({orders:vOrders,new:vNew,cust:vCust,rep:vRep})[view]();window.scrollTo(0,0)}
+
+/* ---------- سفارش‌ها ---------- */
+function vOrders(){
+ var cnt=[0,0,0,0];S.orders.forEach(function(o){cnt[o.st]++});
+ var L=S.orders.slice().reverse().filter(function(o){
+  if(filt=='act'&&o.st==3)return false;if(filt!='all'&&filt!='act'&&o.st!=+filt)return false;
+  var qq=/^[\d۰-۹٠-٩]+$/.test(q)?ph(q):q;return !qq||(o.name+o.ph+o.id).indexOf(qq)>-1});
+ var h='<input id="s" placeholder="جستجو با نام، موبایل یا شماره رسید" value="'+esc(q)+'">'+
+ '<div class="chips">'+[['act','در جریان'],['0','دریافت شد'],['1','شستشو'],['2','آماده'],['3','تحویل شده'],['all','همه']].map(function(c){return '<button data-f="'+c[0]+'" class="'+(filt==c[0]?'on':'')+'">'+c[1]+'</button>'}).join('')+'</div>';
+ if(!L.length)h+='<div class="empty">'+(S.orders.length?'سفارشی با این فیلتر پیدا نشد.':'هنوز سفارشی ثبت نشده. از دکمه «سفارش جدید» شروع کنید.')+'</div>';
+ L.forEach(function(o){
+  h+='<div class="card"><div class="row"><span class="b">رسید '+N(o.id)+' · '+esc(o.name||'بدون نام')+'</span><span class="tag st'+o.st+'">'+ST[o.st]+'</span></div>'+
+  '<div class="mut">'+o.items.map(function(i){return esc(i.n)+' '+N(i.q)}).join('، ')+'</div>'+
+  '<div class="row" style="margin-top:6px"><span><span class="b">'+M(o.pay)+'</span>'+(o.used?' <span class="mut">(کش‌بک '+M(o.used)+')</span>':'')+'</span><span class="mut">'+fd(o.ts)+'</span></div>'+
+  '<div class="row" style="margin-top:8px"><a href="tel:'+o.ph+'">'+N(o.ph)+'</a><span>'+
+  '<button data-d="'+o.id+'">'+(del==o.id?'مطمئنید؟ حذف':'لغو')+'</button> '+
+  (o.st<3?'<button class="pri" data-n="'+o.id+'">'+NX[o.st]+'</button>':'<span class="mut">کش‌بک '+M(o.cb||0)+'</span>')+'</span></div></div>';
+ });
+ $('#app').innerHTML=h;
+ $('#s').oninput=function(e){q=e.target.value.trim();vOrders();var s=$('#s');s.focus();s.setSelectionRange(s.value.length,s.value.length)};
+ $('#app').onclick=function(e){var t=e.target;
+  if(t.dataset.f){filt=t.dataset.f;vOrders()}
+  if(t.dataset.n){var o=S.orders.find(function(x){return x.id==t.dataset.n});o.st++;
+   if(o.st==3){o.cb=Math.round(o.pay*S.pct/100);var c=S.cust[o.ph];if(c)c.bal+=o.cb}
+   save();vOrders()}
+  if(t.dataset.d){var id=+t.dataset.d;if(del!=id){del=id;vOrders();return}
+   var i=S.orders.findIndex(function(x){return x.id==id}),o=S.orders[i],c=S.cust[o.ph];
+   if(c){c.bal+=o.used;if(o.st==3)c.bal-=o.cb||0;if(c.bal<0)c.bal=0}
+   S.orders.splice(i,1);del=null;save();vOrders()}};
+}
+
+/* ---------- سفارش جدید ---------- */
+function vNew(){
+ var h='<div class="card"><label class="mut">شماره موبایل مشتری</label><input id="ph" inputmode="tel" placeholder="۰۹۱۲۳۴۵۶۷۸۹"><div id="who" class="mut" style="margin:-4px 0 6px"></div>'+
+ '<label class="mut">نام مشتری</label><input id="nm" placeholder="مثلاً آقای رضایی"></div>'+
+ '<div class="card">'+S.svc.map(function(s,i){return '<div class="svc"><div><div>'+esc(s.n)+'</div><div class="mut">'+M(s.p)+'</div></div><div class="q"><button data-m="'+i+'">−</button><span id="q'+i+'">'+N(cart[s.n]||0)+'</span><button data-p="'+i+'">+</button></div></div>'}).join('')+'</div>'+
+ '<div class="card" id="sum"></div><button class="pri big" id="ok">ثبت سفارش</button>';
+ $('#app').innerHTML=h;sum();
+ $('#ph').oninput=function(e){var p=ph(e.target.value),c=S.cust[p];if(c&&!$('#nm').value)$('#nm').value=c.name;who();sum()};
+ $('#app').onclick=function(e){var t=e.target,i;
+  if(t.dataset.p!==undefined||t.dataset.m!==undefined){i=+(t.dataset.p!==undefined?t.dataset.p:t.dataset.m);var n=S.svc[i].n;
+   cart[n]=Math.max(0,(cart[n]||0)+(t.dataset.p!==undefined?1:-1));$('#q'+i).textContent=N(cart[n]);sum()}
+  if(t.id=='ok')submit()};
+}
+function who(){var c=S.cust[ph($('#ph').value)];$('#who').textContent=c?'مشتری قبلی · موجودی کش‌بک: '+M(c.bal):''}
+function sum(){
+ var t=total(),c=S.cust[ph($('#ph').value)],bal=c?c.bal:0,u=$('#use')?$('#use').checked:false,use=u?Math.min(bal,t):0;
+ $('#sum').innerHTML='<div class="row"><span>جمع</span><span class="b">'+M(t)+'</span></div>'+
+ (bal>0&&t>0?'<label class="row" style="margin-top:6px"><span>استفاده از کش‌بک ('+M(bal)+')</span><input type="checkbox" id="use" style="width:22px;margin:0"'+(u?' checked':'')+'></label>':'')+
+ (use?'<div class="row"><span>کسر کش‌بک</span><span>− '+M(use)+'</span></div>':'')+
+ '<div class="row" style="margin-top:6px"><span class="b">مبلغ قابل پرداخت</span><span class="b" style="color:var(--ac)">'+M(t-use)+'</span></div>'+
+ (t>0?'<div class="mut">با تحویل سفارش، '+M((t-use)*S.pct/100)+' کش‌بک به مشتری اضافه می‌شود.</div>':'');
+ var el=$('#use');if(el)el.onchange=sum;
+}
+function submit(){
+ var p=ph($('#ph').value),t=total();
+ if(p.length<10){alert2('شماره موبایل را کامل وارد کنید.');return}
+ if(!t){alert2('حداقل یک لباس انتخاب کنید.');return}
+ var nm=$('#nm').value.trim(),c=S.cust[p]||(S.cust[p]={name:nm,ph:p,bal:0});if(nm)c.name=nm;
+ var use=$('#use')&&$('#use').checked?Math.min(c.bal,t):0;c.bal-=use;
+ S.orders.push({id:S.seq++,ts:Date.now(),ph:p,name:c.name,items:S.svc.filter(function(s){return cart[s.n]}).map(function(s){return{n:s.n,p:s.p,q:cart[s.n]}}),total:t,used:use,pay:t-use,st:0,cb:0});
+ cart={};save();view='orders';filt='act';render();
+}
+function alert2(m){var d=document.createElement('div');d.className='card';d.style.cssText='border-color:var(--s1);margin-top:8px';d.textContent=m;$('#app').appendChild(d);setTimeout(function(){d.remove()},2500)}
+
+/* ---------- مشتریان ---------- */
+function vCust(){
+ var C=Object.keys(S.cust).map(function(k){var c=S.cust[k],o=S.orders.filter(function(x){return x.ph==k});return{c:c,n:o.length,sp:o.reduce(function(a,x){return a+x.pay},0)}}).sort(function(a,b){return b.sp-a.sp});
+ var h='<div class="card"><div class="b">درصد کش‌بک</div><div class="mut">بعد از تحویل هر سفارش، این درصد از مبلغ پرداختی به حساب مشتری اضافه می‌شود و در سفارش بعدی خرج می‌شود.</div>'+
+ '<div class="row" style="margin-top:6px"><input id="pct" type="number" min="0" max="50" value="'+S.pct+'" style="width:90px;margin:0"><span>درصد</span></div></div>'+
+ '<div class="card"><div class="b">لیست قیمت</div>'+S.svc.map(function(s,i){return '<div class="row"><span>'+esc(s.n)+'</span><input data-pr="'+i+'" type="number" value="'+s.p+'" style="width:130px;margin:3px 0"></div>'}).join('')+
+ '<div class="row" style="margin-top:6px"><input id="an" placeholder="خدمت جدید" style="margin:0"><input id="ap" type="number" placeholder="قیمت" style="width:110px;margin:0"><button id="add">افزودن</button></div></div>'+
+ '<div class="b" style="margin:12px 2px 6px">مشتریان ('+N(C.length)+')</div>';
+ if(!C.length)h+='<div class="empty">با ثبت اولین سفارش، مشتری‌ها اینجا ظاهر می‌شوند.</div>';
+ C.forEach(function(x){h+='<div class="card"><div class="row"><span class="b">'+esc(x.c.name||'بدون نام')+'</span><a href="tel:'+x.c.ph+'">'+N(x.c.ph)+'</a></div><div class="row mut"><span>'+N(x.n)+' سفارش · خرید '+M(x.sp)+'</span><span>کش‌بک: <b>'+M(x.c.bal)+'</b></span></div></div>'});
+ $('#app').innerHTML=h;
+ $('#pct').onchange=function(e){S.pct=Math.max(0,Math.min(50,+e.target.value||0));save()};
+ $('#app').onchange=function(e){if(e.target.dataset.pr!==undefined){S.svc[+e.target.dataset.pr].p=Math.max(0,+e.target.value||0);save()}};
+ $('#add').onclick=function(){var n=$('#an').value.trim(),p=+$('#ap').value;if(n&&p>0&&!S.svc.some(function(s){return s.n==n})){S.svc.push({n:n,p:p});save();vCust()}};
+}
+
+/* ---------- گزارش ---------- */
+function vRep(){
+ var now=Date.now(),td=dk(now),tm=mk(now),O=S.orders;
+ function sum(f){var a=O.filter(f);return{n:a.length,v:a.reduce(function(s,o){return s+o.pay},0)}}
+ var d=sum(function(o){return dk(o.ts)==td}),m=sum(function(o){return mk(o.ts)==tm}),
+ act=O.filter(function(o){return o.st<3}).length,rdy=O.filter(function(o){return o.st==2}).length;
+ var iss=O.reduce(function(s,o){return s+(o.cb||0)},0),red=O.reduce(function(s,o){return s+o.used},0);
+ var days=[],mx=1;for(var i=6;i>=0;i--){var t=now-i*864e5,k=dk(t),v=O.filter(function(o){return dk(o.ts)==k}).reduce(function(s,o){return s+o.pay},0);days.push({t:t,v:v});mx=Math.max(mx,v)}
+ var sv={};O.forEach(function(o){o.items.forEach(function(i){sv[i.n]=(sv[i.n]||0)+i.q})});
+ var top=Object.keys(sv).sort(function(a,b){return sv[b]-sv[a]}).slice(0,5),tmx=top.length?sv[top[0]]:1;
+ var rep=Object.keys(S.cust).filter(function(k){return O.filter(function(o){return o.ph==k}).length>1}).length,tc=Object.keys(S.cust).length;
+ var h='<div class="grid"><div class="card kpi"><div class="mut">فروش امروز</div><div class="v">'+M(d.v)+'</div><div class="mut">'+N(d.n)+' سفارش</div></div>'+
+ '<div class="card kpi"><div class="mut">فروش '+tm+'</div><div class="v">'+M(m.v)+'</div><div class="mut">'+N(m.n)+' سفارش</div></div>'+
+ '<div class="card kpi"><div class="mut">در جریان</div><div class="v">'+N(act)+'</div><div class="mut">'+N(rdy)+' آماده تحویل</div></div>'+
+ '<div class="card kpi"><div class="mut">میانگین هر سفارش</div><div class="v">'+M(m.n?m.v/m.n:0)+'</div><div class="mut">در این ماه</div></div></div>'+
+ '<div class="card"><div class="b">فروش ۷ روز اخیر</div><div class="chart">'+days.map(function(x){return '<div><i style="height:'+Math.round(x.v/mx*80)+'px"></i>'+new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric'}).format(x.t)+'</div>'}).join('')+'</div></div>'+
+ '<div class="card"><div class="b">پرفروش‌ترین خدمات</div>'+(top.length?top.map(function(n){return '<div style="margin-top:8px"><div class="row"><span>'+esc(n)+'</span><span class="mut">'+N(sv[n])+' عدد</span></div><div class="bar" style="width:'+Math.round(sv[n]/tmx*100)+'%"></div></div>'}).join(''):'<div class="mut">هنوز داده‌ای نیست.</div>')+'</div>'+
+ '<div class="card"><div class="b">کش‌بک و وفاداری</div><div class="row"><span>کش‌بک داده‌شده</span><span>'+M(iss)+'</span></div><div class="row"><span>کش‌بک خرج‌شده</span><span>'+M(red)+'</span></div>'+
+ '<div class="row"><span>مشتری تکراری</span><span>'+N(rep)+' از '+N(tc)+'</span></div></div>';
+ $('#app').innerHTML=h;
+}
+render();
+</script>
+</body>
+</html>
